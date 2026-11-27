@@ -44,7 +44,7 @@
 .pt-hint{color:var(--gray-600);font-size:.84rem}
 .pt-root input,.pt-root select,.pt-quiz input,.pt-quiz select{font:inherit;padding:11px 14px;border:2px solid var(--gray-200);border-radius:8px;background:var(--white);color:var(--navy);width:100%;outline:none;transition:border-color .2s}
 .pt-root input:focus,.pt-root select:focus,.pt-quiz input:focus,.pt-quiz select:focus{border-color:var(--crimson)}
-.pt-btn{font:inherit;font-weight:600;font-size:.92rem;background:var(--crimson);color:#fff;border:2px solid var(--crimson);border-radius:4px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:all .2s}
+.pt-btn{font:inherit;font-weight:600;font-size:.92rem;background:var(--crimson);color:#fff;border:2px solid var(--crimson);border-radius:4px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:all .2s;margin-top:10px}
 .pt-btn:hover{background:var(--crimson-dark,#9a0f16);border-color:var(--crimson-dark,#9a0f16)}
 .pt-btn:disabled{opacity:.6;cursor:wait}
 .pt-btn.alt{background:transparent;color:var(--navy);border-color:var(--gray-400)}
