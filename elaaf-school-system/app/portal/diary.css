@@ -18,7 +18,7 @@
 .pt-table td{vertical-align:top}
 .pt-table td.wrap{white-space:normal;min-width:190px;max-width:320px;word-break:break-word}
 .pt-table select{min-width:110px;padding:7px 10px}
-.pt-table .pt-btn{padding:6px 12px;font-size:.85rem}
+.pt-table .pt-btn{padding:6px 12px;font-size:.85rem; margin-top:0px}
 .pt-printonly{display:none}
 @media (max-width:600px){.pt-entry dl{grid-template-columns:1fr;gap:2px}.pt-entry dt{margin-top:8px}}
 
