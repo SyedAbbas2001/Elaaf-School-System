@@ -12,13 +12,13 @@ export default async function QuizPage({ params }) {
   const quiz = await Quiz.findOne({ code: code.toUpperCase(), status: "published" }).lean();
   if (!quiz) notFound();
 
-  // correctIndex is intentionally not sent to the browser
+  // Only the basic details. The questions are sent after the student presses Start.
   const safe = {
     title: quiz.title,
     className: quiz.className,
     subject: quiz.subject,
     timeLimitMin: quiz.timeLimitMin || 0,
-    questions: quiz.questions.map((q) => ({ text: q.text, options: q.options, marks: q.marks })),
+    questionCount: quiz.questions.length,
   };
   return <QuizTaker code={code} quiz={safe} />;
 }

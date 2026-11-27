@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/adminOnly";
 import { connectDB } from "@/lib/mongodb";
 import DiaryEntry from "@/lib/models/DiaryEntry";
+import { notifyReview } from "@/lib/notify";
 
 export async function PUT(req, { params }) {
   const session = await getAdminSession();
@@ -21,5 +22,6 @@ export async function PUT(req, { params }) {
   entry.reviewedBy = reviewed ? session.user.id : undefined;
   entry.reviewedAt = reviewed ? new Date() : undefined;
   await entry.save();
+  await notifyReview(entry, session.user.id); // tells the teacher
   return NextResponse.json({ ok: true });
 }

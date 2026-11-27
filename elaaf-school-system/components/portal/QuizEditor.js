@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import WordImport from "@/components/portal/WordImport";
 
 const blank = () => ({ text: "", options: ["", "", "", ""], correctIndex: 0, marks: 1 });
 const LETTERS = ["A", "B", "C", "D"];
@@ -14,6 +15,10 @@ export default function QuizEditor({ quiz }) {
   const [busy, setBusy] = useState(false);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
+
+  // questions read from a Word file are added after the ones that are already filled in
+  const addImported = (list) =>
+    setQs((cur) => [...cur.filter((q) => q.text.trim() || q.options.some((o) => o.trim())), ...list]);
 
   const upd = (i, patch) => setQs(qs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const updOpt = (i, k, v) => upd(i, { options: qs[i].options.map((o, j) => (j === k ? v : o)) });
@@ -73,6 +78,8 @@ export default function QuizEditor({ quiz }) {
         </div>
       )}
 
+      <WordImport onImport={addImported} />
+
       {qs.map((q, i) => (
         <div className="pt-q" key={i}>
           <div className="pt-q-head">
@@ -87,16 +94,20 @@ export default function QuizEditor({ quiz }) {
             )}
           </div>
           <div className="pt-field">
-            <input value={q.text} onChange={(e) => upd(i, { text: e.target.value })} placeholder="Type the question" aria-label={`Question ${i + 1} text`} />
+            <input dir="auto" value={q.text} onChange={(e) => upd(i, { text: e.target.value })} placeholder="Type the question" aria-label={`Question ${i + 1} text`} />
           </div>
           {q.options.map((o, k) => (
             <div className={`pt-opt ${q.correctIndex === k ? "correct" : ""}`} key={k}>
               <input type="radio" name={`correct-${i}`} checked={q.correctIndex === k} onChange={() => upd(i, { correctIndex: k })} aria-label={`Mark option ${LETTERS[k]} as correct`} />
               <span className="pt-letter">{LETTERS[k]}</span>
-              <input type="text" value={o} onChange={(e) => updOpt(i, k, e.target.value)} placeholder={`Option ${LETTERS[k]}`} aria-label={`Option ${LETTERS[k]} for question ${i + 1}`} />
+              <input type="text" dir="auto" value={o} onChange={(e) => updOpt(i, k, e.target.value)} placeholder={`Option ${LETTERS[k]}`} aria-label={`Option ${LETTERS[k]} for question ${i + 1}`} />
             </div>
           ))}
-          <span className="pt-hint">Select the button next to the correct answer.</span>
+          {q.correctIndex < 0 ? (
+            <span className="pt-error" style={{ fontSize: ".86rem" }}>Choose the correct answer for this question.</span>
+          ) : (
+            <span className="pt-hint">Select the button next to the correct answer.</span>
+          )}
         </div>
       ))}
 

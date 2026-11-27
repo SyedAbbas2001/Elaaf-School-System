@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/lib/models/User";
 import PortalSidebar from "@/components/portal/PortalSidebar";
+import NotificationBell from "@/components/portal/NotificationBell";
 import PortalNav from "@/components/portal/PortalNav";
 import SignOutButton from "@/components/portal/SignOutButton";
 
@@ -18,7 +19,7 @@ export default async function DashboardLayout({ children }) {
 
   return (
     <div className="pt-shell">
-      <PortalSidebar>
+      <PortalSidebar bell={<NotificationBell />}>
         <PortalNav role={session.user.role} />
         <div className="pt-user">
           <b>{session.user.name}</b>
