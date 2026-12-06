@@ -1,41 +1,76 @@
 import Notification from "@/lib/models/Notification";
+import User from "@/lib/models/User";
 import { fmtDate } from "@/lib/dates";
 
 // A notification must never stop the real action from working, so errors are only logged.
-
-// A student submitted a quiz: one notification per quiz, with a running count
-export async function notifySubmission(quiz) {
+const safe = async (label, fn) => {
   try {
-    await Notification.findOneAndUpdate(
-      { user: quiz.teacher, key: `submit:${quiz._id}` },
-      { $set: { type: "submit", body: quiz.title, href: `/portal/dashboard/quizzes/${quiz._id}/results`, readAt: null }, $inc: { count: 1 } },
-      { upsert: true }
-    );
+    await fn();
   } catch (e) {
-    console.error("Could not store the submission notification", e);
+    console.error(`Could not store the ${label} notification`, e);
   }
-}
+};
+const adminIds = async (exceptId) => {
+  const admins = await User.find({ role: "admin", active: { $ne: false } }).select("_id").lean();
+  return admins.map((a) => a._id).filter((id) => String(id) !== String(exceptId));
+};
+
+// A student submitted a quiz: the teacher who owns it is told who, and the score
+export const notifySubmission = ({ quiz, studentName, rollNo, className, score, total }) =>
+  safe("submission", () =>
+    Notification.create({
+      user: quiz.teacher,
+      type: "submit",
+      actor: studentName,
+      text: `(${className}, roll ${rollNo}) submitted "${quiz.title}" and scored ${score}/${total}`,
+      href: `/portal/dashboard/quizzes/${quiz._id}/results`,
+    })
+  );
+
+// A teacher published a quiz: the admins are told which one
+export const notifyPublished = (quiz, by) =>
+  safe("publish", async () => {
+    for (const id of await adminIds(by.id)) {
+      await Notification.create({
+        user: id,
+        type: "publish",
+        actor: by.name,
+        text: `published the quiz "${quiz.title}" (${quiz.className}, ${quiz.subject})`,
+        href: `/portal/dashboard/quizzes/${quiz._id}`,
+      });
+    }
+  });
+
+// A teacher added a diary entry: one notification per teacher per day, with a count that goes up
+export const notifyDiaryAdded = (entry, by) =>
+  safe("diary", async () => {
+    for (const id of await adminIds(by.id)) {
+      await Notification.findOneAndUpdate(
+        { user: id, key: `diary:${by.id}:${entry.date}` },
+        { $set: { type: "diary", actor: by.name, href: "/portal/dashboard/diary/all", date: entry.date, seenAt: null }, $inc: { count: 1 } },
+        { upsert: true, setDefaultsOnInsert: false }
+      );
+    }
+  });
 
 // The admin reviewed a diary entry or left a remark on it
-export async function notifyReview(entry, byUserId) {
-  try {
-    if (String(entry.teacher) === String(byUserId)) return;
+export const notifyReview = (entry, by) =>
+  safe("review", async () => {
+    if (String(entry.teacher) === String(by.id)) return;
     if (!entry.reviewed && !entry.adminRemark) return;
     const what = `${entry.className} ${entry.subject}, ${fmtDate(entry.date)}`;
+    const remark = entry.adminRemark ? `: "${entry.adminRemark}"` : "";
     await Notification.findOneAndUpdate(
       { user: entry.teacher, key: `review:${entry._id}` },
       {
         $set: {
           type: "review",
-          title: entry.reviewed ? "Your diary entry was reviewed" : "The admin left a remark on your diary",
-          body: entry.adminRemark ? `${what}: ${entry.adminRemark}` : what,
+          actor: by.name,
+          text: entry.reviewed ? `reviewed your diary entry (${what})${remark}` : `left a remark on your diary entry (${what})${remark}`,
           href: "/portal/dashboard/diary",
-          readAt: null,
+          seenAt: null,
         },
       },
-      { upsert: true }
+      { upsert: true, setDefaultsOnInsert: false }
     );
-  } catch (e) {
-    console.error("Could not store the review notification", e);
-  }
-}
+  });

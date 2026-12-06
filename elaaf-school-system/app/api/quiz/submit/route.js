@@ -47,6 +47,6 @@ export async function POST(req) {
     total,
     tabSwitches: Math.min(Math.max(Number(tabSwitches) || 0, 0), 50),
   });
-  await notifySubmission(quiz); // tells the quiz owner
+  await notifySubmission({ quiz, studentName: start.studentName, rollNo: filter.rollNo, className: filter.className, score, total }); // tells the quiz owner who submitted
   return NextResponse.json({ score, total });
 }

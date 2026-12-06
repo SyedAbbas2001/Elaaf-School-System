@@ -22,6 +22,6 @@ export async function PUT(req, { params }) {
   entry.reviewedBy = reviewed ? session.user.id : undefined;
   entry.reviewedAt = reviewed ? new Date() : undefined;
   await entry.save();
-  await notifyReview(entry, session.user.id); // tells the teacher
+  await notifyReview(entry, { id: session.user.id, name: session.user.name }); // tells the teacher who reviewed
   return NextResponse.json({ ok: true });
 }

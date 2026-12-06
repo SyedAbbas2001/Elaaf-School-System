@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOwnedQuiz } from "@/lib/quizAccess";
 import Attempt from "@/lib/models/Attempt";
+import { notifyPublished } from "@/lib/notify";
 
 const deny = (code) => NextResponse.json({ error: "Not allowed" }, { status: code });
 
@@ -9,6 +10,7 @@ export async function PUT(req, { params }) {
   const r = await getOwnedQuiz(id);
   if (r.error) return deny(r.error);
   const { quiz } = r;
+  const wasPublished = quiz.status === "published";
   const b = await req.json();
 
   for (const k of ["title", "className", "subject", "timeLimitMin"]) {
@@ -39,6 +41,8 @@ export async function PUT(req, { params }) {
   }
 
   await quiz.save();
+  // the first time a quiz is published, the admins are told who published which quiz
+  if (!wasPublished && quiz.status === "published") await notifyPublished(quiz, { id: r.session.user.id, name: r.session.user.name });
   return NextResponse.json({ ok: true });
 }
 

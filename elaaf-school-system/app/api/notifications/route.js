@@ -9,7 +9,7 @@ import User from "@/lib/models/User";
 import { loadConfig } from "@/lib/schedule";
 import { dayFor, isSchoolDay, slotsFor, slotKey, quizMap, recentSchoolDays } from "@/lib/scheduleCore";
 import { teacherTodos, adminTodos } from "@/lib/notifyRules";
-import { todayPK, addDays, TZ } from "@/lib/dates";
+import { todayPK, addDays, fmtDate, TZ } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -62,16 +62,17 @@ export async function GET() {
     });
   }
 
-  const stored = await Notification.find({ user: uid }).sort({ updatedAt: -1 }).limit(15).lean();
+  // what happened: newest first; "unseen" means the person has not opened the bell since it arrived
+  const stored = await Notification.find({ user: uid }).sort({ updatedAt: -1 }).limit(20).lean();
   const events = stored.map((n) => ({
     id: String(n._id),
-    tone: n.readAt ? "read" : "event",
-    unread: !n.readAt,
-    title: n.type === "submit" ? (n.count > 0 ? `${n.count} new ${n.count === 1 ? "submission" : "submissions"}` : "Quiz submissions") : n.title,
-    body: n.body,
+    actor: n.actor,
+    text: n.type === "diary" ? `added ${n.count} diary ${n.count === 1 ? "entry" : "entries"} for ${fmtDate(n.date)}` : n.text,
     href: n.href,
     time: n.updatedAt,
+    unseen: !n.seenAt,
   }));
 
-  return NextResponse.json({ items: [...todos, ...events], unread: todos.length + events.filter((e) => e.unread).length });
+  // to-do reminders are listed separately and do not count towards the number on the bell
+  return NextResponse.json({ todos, events, unseen: events.filter((e) => e.unseen).length });
 }
