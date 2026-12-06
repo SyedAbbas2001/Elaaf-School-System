@@ -53,11 +53,11 @@ export default function PortalSidebar({ children, bell }) {
     <aside className={`pt-side ${open ? "open" : ""}`}>
       <div className="pt-brand">
         <div>
-          <strong>Elaaf School</strong>
+          <strong>Elaaf School System</strong>
           <span>Teacher portal</span>
         </div>
         <div className="pt-brand-actions">
-          {bell}
+          {/* {bell} */}
           <button ref={openBtn} type="button" className="pt-menu-btn" aria-expanded={open} aria-controls="pt-menu" onClick={() => setOpen(true)}>
             <span className="pt-burger" aria-hidden="true"><i /><i /><i /></span>
             Menu
@@ -70,7 +70,7 @@ export default function PortalSidebar({ children, bell }) {
       <div id="pt-menu" className="pt-menu">
         <div className="pt-drawer-head">
           <div>
-            <strong>Elaaf School</strong>
+            <strong>Elaaf School System</strong>
             <span>Teacher portal</span>
           </div>
           <button ref={closeBtn} type="button" className="pt-close-btn" aria-label="Close menu" onClick={() => setOpen(false)}>&times;</button>
