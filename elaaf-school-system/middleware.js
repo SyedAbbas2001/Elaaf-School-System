@@ -63,13 +63,13 @@ export function middleware(request, event) {
           <div class="container">
             <div class="icon">🛠️</div>
             <h1>503 - Service Unavailable</h1>
-            <h2>Server Temporarily Down</h2>
+            <h1>Server Temporarily Down</h1>
             <p>
               Our server is currently unavailable due to maintenance.
               We are working to restore the service.
               Please try again later.
             </p>
-            <div class="status">SERVER UNDER MAINTENANCE</div>
+            <div class="status">SERVER DOWN</div>
           </div>
         </body>
       </html>
